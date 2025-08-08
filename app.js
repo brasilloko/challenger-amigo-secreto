@@ -1,73 +1,88 @@
-//O princ// Variáveis globais
-let listaAmigos = [];
+let listaDeAmigos = [];
 
-// Função para adicionar um amigo à lista
+exibirMensagemInicial();
+
+function exibirMensagemInicial() {
+    exibirTextoNaTela("h2", "Digite o nome dos seus amigos");
+}
+
+function exibirTextoNaTela(tag, texto) {
+    let elemento = document.querySelector(tag);
+    elemento.innerHTML = texto;
+
+    if ('speechSynthesis' in window) {
+        let fala = new SpeechSynthesisUtterance(texto);
+        fala.lang = 'pt-BR';
+        fala.rate = 1.2;
+        window.speechSynthesis.speak(fala);
+    }
+}
+
 function adicionarAmigo() {
-    const inputAmigo = document.getElementById('amigo');
-    const nomeAmigo = inputAmigo.value.trim();
+    const campoInput = document.getElementById('amigo');
+    const nomeAmigo = campoInput.value.trim();
 
-    // Validação: campo vazio
     if (nomeAmigo === '') {
         alert('Por favor, digite um nome antes de adicionar!');
         return;
     }
 
-    // Validação: nome repetido
-    if (listaAmigos.includes(nomeAmigo)) {
+    if (listaDeAmigos.includes(nomeAmigo)) {
         alert('Este nome já foi adicionado!');
         return;
     }
 
-    // Adiciona o nome à lista
-    listaAmigos.push(nomeAmigo);
-    atualizarListaAmigos();
-    inputAmigo.value = ''; // Limpa o input
+    listaDeAmigos.push(nomeAmigo);
+    atualizarListaNaTela();
+    campoInput.value = '';
 }
 
-// Função para atualizar a lista exibida na tela
-function atualizarListaAmigos() {
+function atualizarListaNaTela() {
     const listaHTML = document.getElementById('listaAmigos');
     listaHTML.innerHTML = '';
 
-    listaAmigos.forEach(amigo => {
-        const itemLista = document.createElement('li');
-        itemLista.textContent = amigo;
-        listaHTML.appendChild(itemLista);
+    listaDeAmigos.forEach(amigo => {
+        const item = document.createElement('li');
+        item.textContent = amigo;
+        listaHTML.appendChild(item);
     });
 }
 
-// Função para sortear os amigos secretos
 function sortearAmigo() {
-    // Validação: mínimo de 2 nomes
-    if (listaAmigos.length < 2) {
+    if (listaDeAmigos.length < 2) {
         alert('Adicione pelo menos 2 nomes para sortear!');
         return;
     }
 
-    // Embaralha a lista (algoritmo Fisher-Yates)
-    const listaEmbaralhada = [...listaAmigos];
-    for (let i = listaEmbaralhada.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [listaEmbaralhada[i], listaEmbaralhada[j]] = [listaEmbaralhada[j], listaEmbaralhada[i]];
+    const listaSorteada = [...listaDeAmigos];
+
+    // Embaralha 
+    for (let pos = listaSorteada.length - 1; pos > 0; pos--) {
+        const posAleatoria = Math.floor(Math.random() * (pos + 1));
+        [listaSorteada[pos], listaSorteada[posAleatoria]] = [listaSorteada[posAleatoria], listaSorteada[pos]];
     }
 
-    // Exibe os resultados
-    const resultadoHTML = document.getElementById('resultado');
-    resultadoHTML.innerHTML = '';
-
-    for (let i = 0; i < listaAmigos.length; i++) {
-        const amigoAtual = listaAmigos[i];
-        const amigoSorteado = listaEmbaralhada[i];
-
-        // Validação: não pode tirar a si mesmo
-        if (amigoAtual === amigoSorteado) {
-            // Troca com o próximo (ou anterior, se for o último)
-            const proximoIndice = (i + 1) % listaAmigos.length;
-            [listaEmbaralhada[i], listaEmbaralhada[proximoIndice]] = [listaEmbaralhada[proximoIndice], listaEmbaralhada[i]];
+    // Garante que ninguém tire a si mesmo
+    for (let indice = 0; indice < listaDeAmigos.length; indice++) {
+        if (listaDeAmigos[indice] === listaSorteada[indice]) {
+            const proximo = (indice + 1) % listaDeAmigos.length;
+            [listaSorteada[indice], listaSorteada[proximo]] = [listaSorteada[proximo], listaSorteada[indice]];
         }
+    }
 
-        const itemResultado = document.createElement('li');
-        itemResultado.textContent = `${amigoAtual} tirou ${listaEmbaralhada[i]}`;
-        resultadoHTML.appendChild(itemResultado);
+    mostrarResultado(listaSorteada);
+}
+
+function mostrarResultado(listaSorteada) {
+    const campoResultado = document.getElementById('resultado');
+    campoResultado.innerHTML = '';
+
+    for (let indice = 0; indice < listaDeAmigos.length; indice++) {
+        const amigo = listaDeAmigos[indice];
+        const sorteado = listaSorteada[indice];
+
+        const item = document.createElement('li');
+        item.textContent = `${amigo} tirou ${sorteado}`;
+        campoResultado.appendChild(item);
     }
 }
